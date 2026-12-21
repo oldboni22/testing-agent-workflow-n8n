@@ -7,10 +7,12 @@ import (
 	"os"
 )
 
-var version = "dev"
-
 func newMux() *http.ServeMux {
-	return newMuxWithVersion(version)
+	ver := os.Getenv("VERSION")
+	if ver == "" {
+		ver = "dev"
+	}
+	return newMuxWithVersion(ver)
 }
 
 func newMuxWithVersion(ver string) *http.ServeMux {

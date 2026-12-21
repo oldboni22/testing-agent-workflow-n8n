@@ -34,6 +34,7 @@ func TestAPINotFoundForSubpath(t *testing.T) {
 }
 
 func TestAPIVersionDefault(t *testing.T) {
+	t.Setenv("VERSION", "")
 	mux := newMux()
 
 	req := httptest.NewRequest(http.MethodGet, "/api/version", nil)
@@ -43,8 +44,24 @@ func TestAPIVersionDefault(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected status 200, got %d", rec.Code)
 	}
-	if got := rec.Body.String(); got != version {
-		t.Fatalf("expected body %q, got %q", version, got)
+	if got := rec.Body.String(); got != "dev" {
+		t.Fatalf("expected body %q, got %q", "dev", got)
+	}
+}
+
+func TestAPIVersionFromEnv(t *testing.T) {
+	t.Setenv("VERSION", "2.0.0")
+	mux := newMux()
+
+	req := httptest.NewRequest(http.MethodGet, "/api/version", nil)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+	if got := rec.Body.String(); got != "2.0.0" {
+		t.Fatalf("expected body %q, got %q", "2.0.0", got)
 	}
 }
 
