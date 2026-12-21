@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -45,8 +46,17 @@ func TestAPIEcho(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected status 200, got %d", rec.Code)
 	}
-	if got := rec.Body.String(); got != payload {
-		t.Fatalf("expected body %q, got %q", payload, got)
+	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+		t.Fatalf("expected application/json Content-Type, got %q", ct)
+	}
+	var resp struct {
+		Text string `json:"text"`
+	}
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatalf("failed to decode JSON response: %v", err)
+	}
+	if resp.Text != payload {
+		t.Fatalf("expected text %q, got %q", payload, resp.Text)
 	}
 }
 
@@ -60,7 +70,16 @@ func TestAPIEchoEmpty(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected status 200, got %d", rec.Code)
 	}
-	if got := rec.Body.String(); got != "" {
-		t.Fatalf("expected empty body, got %q", got)
+	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+		t.Fatalf("expected application/json Content-Type, got %q", ct)
+	}
+	var resp struct {
+		Text string `json:"text"`
+	}
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatalf("failed to decode JSON response: %v", err)
+	}
+	if resp.Text != "" {
+		t.Fatalf("expected empty text, got %q", resp.Text)
 	}
 }
