@@ -32,3 +32,33 @@ func TestAPINotFoundForSubpath(t *testing.T) {
 		t.Fatalf("expected status 404, got %d", rec.Code)
 	}
 }
+
+func TestAPIVersionDefault(t *testing.T) {
+	mux := newMux()
+
+	req := httptest.NewRequest(http.MethodGet, "/api/version", nil)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+	if got := rec.Body.String(); got != version {
+		t.Fatalf("expected body %q, got %q", version, got)
+	}
+}
+
+func TestAPIVersionCustom(t *testing.T) {
+	mux := newMuxWithVersion("1.2.3")
+
+	req := httptest.NewRequest(http.MethodGet, "/api/version", nil)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+	if got := rec.Body.String(); got != "1.2.3" {
+		t.Fatalf("expected body %q, got %q", "1.2.3", got)
+	}
+}

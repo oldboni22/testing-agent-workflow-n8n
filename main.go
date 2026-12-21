@@ -7,11 +7,21 @@ import (
 	"os"
 )
 
+var version = "dev"
+
 func newMux() *http.ServeMux {
+	return newMuxWithVersion(version)
+}
+
+func newMuxWithVersion(ver string) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/{$}", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		fmt.Fprint(w, "hello world")
+	})
+	mux.HandleFunc("GET /api/version", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprint(w, ver)
 	})
 	return mux
 }
