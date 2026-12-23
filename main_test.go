@@ -7,7 +7,7 @@ import (
 )
 
 func TestAPIHelloWorld(t *testing.T) {
-	mux := newMux()
+	mux := newMux("1.0.0")
 
 	req := httptest.NewRequest(http.MethodGet, "/api/", nil)
 	rec := httptest.NewRecorder()
@@ -22,7 +22,7 @@ func TestAPIHelloWorld(t *testing.T) {
 }
 
 func TestAPINotFoundForSubpath(t *testing.T) {
-	mux := newMux()
+	mux := newMux("1.0.0")
 
 	req := httptest.NewRequest(http.MethodGet, "/api/extra", nil)
 	rec := httptest.NewRecorder()
@@ -30,5 +30,35 @@ func TestAPINotFoundForSubpath(t *testing.T) {
 
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("expected status 404, got %d", rec.Code)
+	}
+}
+
+func TestAPIVersion(t *testing.T) {
+	mux := newMux("1.2.3")
+
+	req := httptest.NewRequest(http.MethodGet, "/api/version", nil)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+	if got := rec.Body.String(); got != "1.2.3" {
+		t.Fatalf("expected body %q, got %q", "1.2.3", got)
+	}
+}
+
+func TestAPIVersionDefault(t *testing.T) {
+	mux := newMux("")
+
+	req := httptest.NewRequest(http.MethodGet, "/api/version", nil)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+	if got := rec.Body.String(); got != "dev" {
+		t.Fatalf("expected body %q, got %q", "dev", got)
 	}
 }
